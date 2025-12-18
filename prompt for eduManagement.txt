@@ -1,0 +1,287 @@
+Project: Integrated Academic & Examination Management System
+
+STAGE 0 — Problem Comprehension & Planning (Mandatory)
+
+You must first thoroughly analyze the provided problem statement and UI references before writing or generating any code.
+
+Your responsibilities in this stage:
+
+Break down the system into core domains:
+
+Academic management
+
+Examination workflows
+
+Seating allocation
+
+Hall ticket generation
+
+Club & event workflows
+
+Study support (syllabus → mind maps)
+
+Identify all user roles and their permissions:
+
+Student
+
+Admin
+
+Seating Manager
+
+Club Coordinator
+
+Produce a complete feature-to-module mapping.
+
+Define data ownership and lifecycle for every feature.
+
+➡️ Do not proceed until a clear architecture and flow is established.
+
+STAGE 1 — Database-First Architecture (Non-Negotiable)
+
+Design and initialize a stable, production-grade database schema from the beginning.
+
+Requirements:
+
+Use a relational DB (PostgreSQL preferred).
+
+Define schemas for:
+
+Users & Roles
+
+Students
+
+Courses & Syllabus
+
+Exams
+
+Seating Plans
+
+Hall Tickets
+
+Clubs
+
+Events & Approvals
+
+Study Resources & Mind Maps
+
+Enforce:
+
+Foreign keys
+
+Indexing
+
+Role-based constraints
+
+Audit fields (created_at, updated_at)
+
+Database must be persistently integrated so no repeated prompting is required to “remember” to store data.
+
+➡️ All backend logic must read/write directly from this database.
+
+STAGE 2 — Backend Framework & API Design
+
+Build a modular backend architecture with strict separation of concerns.
+
+Backend Requirements:
+
+RESTful or GraphQL API
+
+Authentication:
+
+JWT-based auth
+
+Role-based access control (RBAC)
+
+Core Services:
+
+Authentication & Authorization
+
+Academic Calendar Management
+
+Exam & Seating Allocation Engine
+
+Hall Ticket Generator (QR/Barcode)
+
+Club Event Approval Workflow
+
+Study & Mind Map Engine
+
+Seating allocation must:
+
+Accept room/bench/student datasets
+
+Randomize seating
+
+Prevent duplicates
+
+Export seating charts (PDF/CSV)
+
+➡️ All logic must be testable, deterministic, and database-backed.
+
+STAGE 3 — Dataset Integration (Kaggle)
+
+Integrate a realistic student dataset sourced from Kaggle.
+
+Instructions:
+
+Import dataset into the database
+
+Normalize data
+
+Map dataset fields to:
+
+Student profiles
+
+Courses
+
+Exam enrollment
+
+Use this data to actively power:
+
+Seating allocation
+
+Hall ticket generation
+
+Dashboards
+
+➡️ The dataset must not be dummy-only; it must actively drive features.
+
+STAGE 4 — Frontend UI/UX System
+
+Design and implement a clean, sharp, modern UI inspired by:
+
+The provided reference images
+
+Kurzgesagt-style visual clarity
+
+UI Principles:
+
+Minimalistic but expressive
+
+Strong visual hierarchy
+
+Soft gradients, neon accents
+
+Smooth micro-interactions
+
+Illustration-style components (non-photorealistic)
+
+Clear dashboards per role
+
+Frontend Structure:
+
+Role-based dashboards
+
+Academic calendar view
+
+Exam & hall ticket panel
+
+Seating visualization
+
+Club event workflow screens
+
+Study & mind map interface
+
+➡️ UI must not be generic admin panels — it must feel educational, friendly, and modern.
+
+STAGE 5 — Study Support & Mind Map Module
+
+Implement a study support engine that:
+
+Reads syllabus content (PDF / structured input)
+
+Extracts topics
+
+Generates visual mind maps
+
+Links:
+
+Reference PDFs
+
+Online resources
+
+Stores generated structures in the database
+
+➡️ This module must be usable by students directly and persist progress.
+
+STAGE 6 — Hall Ticket & QR System
+
+Build an automated hall ticket system:
+
+Generates downloadable tickets
+
+Includes:
+
+Student details
+
+Exam info
+
+Seating info
+
+QR/Barcode
+
+QR must resolve to a backend verification endpoint
+
+➡️ Tickets must be tamper-resistant and verifiable.
+
+STAGE 7 — Club & Event Workflow
+
+Implement a controlled approval pipeline:
+
+Club uploads event proposal
+
+Admin reviews & approves/rejects
+
+Approved events auto-sync to academic calendar
+
+Students can view & track events
+
+➡️ Maintain full approval history and status tracking.
+
+STAGE 8 — Agentic Execution & Automation
+
+Use Kiro AI’s agentic capabilities to:
+
+Automatically:
+
+Validate schema changes
+
+Sync frontend ↔ backend models
+
+Enforce RBAC across routes
+
+Detect missing integrations
+
+Prevent incomplete feature scaffolds
+
+➡️ No placeholder logic. Every feature must be functional end-to-end.
+
+STAGE 9 — Final Validation
+
+Before completion:
+
+Ensure all features from the problem statement are implemented
+
+Ensure database persistence for every module
+
+Ensure UI consistency across roles
+
+Ensure realistic dataset usage
+
+Ensure clean code structure and documentation
+
+FINAL OUTPUT EXPECTATION
+
+A fully functional, full-stack Integrated Academic & Examination Management System with:
+
+Stable database integration
+
+Role-based dashboards
+
+Automated exam & seating workflows
+
+Study support with mind maps
+
+Modern, sharp UI/UX
+
+Zero placeholder features

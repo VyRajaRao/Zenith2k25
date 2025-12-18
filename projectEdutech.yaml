@@ -1,0 +1,202 @@
+project:
+  name: Integrated Academic & Examination Management System
+  mode: full-stack
+  execution: agentic
+  priority: database-first
+  ui_style: clean_sharp_kurzgesagt_inspired
+
+global_constraints:
+  - no_placeholder_logic
+  - all_features_must_persist_to_database
+  - role_based_access_mandatory
+  - dataset_must_drive_core_features
+  - frontend_and_backend_models_must_sync
+
+agents:
+  - architect
+  - database_engineer
+  - backend_engineer
+  - frontend_engineer
+  - data_engineer
+  - qa_validator
+
+tasks:
+
+  - id: T1_REQUIREMENT_LOCK
+    owner: architect
+    description: Analyze problem statement and UI references completely
+    steps:
+      - extract all features and modules
+      - identify all user roles
+      - map role → permissions
+      - freeze scope
+    outputs:
+      - feature_module_map
+      - role_permission_matrix
+    validation:
+      - no ambiguous requirements remain
+
+  - id: T2_DATABASE_FOUNDATION
+    owner: database_engineer
+    description: Design and initialize production-grade relational database
+    depends_on: T1_REQUIREMENT_LOCK
+    schema:
+      tables:
+        - users
+        - roles
+        - students
+        - courses
+        - syllabus
+        - exams
+        - seating_plans
+        - hall_tickets
+        - clubs
+        - events
+        - event_approvals
+        - study_resources
+        - mind_maps
+      rules:
+        - foreign_keys_required
+        - indexing_on_frequent_queries
+        - audit_fields_enabled
+    outputs:
+      - migrations
+      - seed_structure
+    validation:
+      - schema_supports_all_features
+      - no redundant tables
+
+  - id: T3_BACKEND_CORE
+    owner: backend_engineer
+    description: Build backend architecture with RBAC
+    depends_on: T2_DATABASE_FOUNDATION
+    components:
+      - authentication_service
+      - authorization_rbac
+      - academic_service
+      - exam_service
+      - seating_service
+      - event_service
+      - study_service
+    rules:
+      - jwt_authentication
+      - strict_role_isolation
+      - all_routes_persist_data
+    validation:
+      - unauthorized_access_prevented
+      - all_services_connected_to_db
+
+  - id: T4_DATASET_INTEGRATION
+    owner: data_engineer
+    description: Integrate Kaggle student dataset into database
+    depends_on: T2_DATABASE_FOUNDATION
+    steps:
+      - select_realistic_student_dataset
+      - clean_and_normalize
+      - map_to_students_courses_exams
+    constraints:
+      - dataset_used_for_seating
+      - dataset_used_for_hall_tickets
+    validation:
+      - no_mock_student_data_used
+
+  - id: T5_SEATING_ALLOCATION_ENGINE
+    owner: backend_engineer
+    description: Build randomized seating allocation system
+    depends_on:
+      - T3_BACKEND_CORE
+      - T4_DATASET_INTEGRATION
+    logic:
+      - capacity_aware
+      - no_duplicate_students
+      - deterministic_randomization
+    outputs:
+      - seating_plan_records
+      - pdf_csv_exports
+    validation:
+      - seating_conflicts_prevented
+
+  - id: T6_HALL_TICKET_SYSTEM
+    owner: backend_engineer
+    description: Auto-generate secure hall tickets with QR verification
+    depends_on:
+      - T5_SEATING_ALLOCATION_ENGINE
+    features:
+      - student_exam_seating_details
+      - qr_code_generation
+      - verification_endpoint
+    validation:
+      - qr_verification_works
+      - tickets_are_tamper_resistant
+
+  - id: T7_EVENT_WORKFLOW
+    owner: backend_engineer
+    description: Club event submission and approval workflow
+    depends_on: T3_BACKEND_CORE
+    flow:
+      - club_submits_event
+      - admin_reviews
+      - approval_status_persisted
+      - calendar_auto_update
+    validation:
+      - approval_history_preserved
+
+  - id: T8_STUDY_MINDMAP_ENGINE
+    owner: backend_engineer
+    description: Syllabus-based study and mind map generation
+    depends_on: T3_BACKEND_CORE
+    features:
+      - pdf_syllabus_parsing
+      - topic_extraction
+      - mind_map_generation
+      - resource_linking
+    validation:
+      - maps_persisted
+      - student_progress_saved
+
+  - id: T9_FRONTEND_UI
+    owner: frontend_engineer
+    description: Build modern educational UI with role-based dashboards
+    depends_on:
+      - T3_BACKEND_CORE
+      - T6_HALL_TICKET_SYSTEM
+      - T7_EVENT_WORKFLOW
+      - T8_STUDY_MINDMAP_ENGINE
+    design_rules:
+      - kurzgesagt_inspired
+      - clean_visual_hierarchy
+      - soft_gradients_neon_accents
+      - smooth_micro_interactions
+    views:
+      - student_dashboard
+      - admin_dashboard
+      - seating_manager_dashboard
+      - club_coordinator_dashboard
+    validation:
+      - ui_consistency_across_roles
+      - no_generic_admin_templates
+
+  - id: T10_AGENTIC_VALIDATION
+    owner: qa_validator
+    description: Automated system-wide validation
+    depends_on: T9_FRONTEND_UI
+    checks:
+      - missing_db_writes
+      - broken_rbac
+      - unused_tables
+      - api_model_mismatch
+    enforcement:
+      - block_completion_on_failure
+
+  - id: T11_FINAL_AUDIT
+    owner: qa_validator
+    description: Final verification against problem statement
+    depends_on: T10_AGENTIC_VALIDATION
+    criteria:
+      - all_features_implemented
+      - no_placeholder_logic
+      - dataset_active
+      - ui_matches_reference_intent
+    output:
+      - deployment_ready_system
+      - documentation

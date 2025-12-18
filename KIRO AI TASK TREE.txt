@@ -1,0 +1,391 @@
+KIRO AI TASK TREE
+
+Project: Integrated Academic & Examination Management System
+
+ROOT TASK
+
+Build a full-stack, database-first Integrated Academic & Examination Management System with role-based dashboards, automated workflows, and modern educational UI/UX.
+
+TASK 1 — Problem Decomposition & Requirement Lock
+
+Goal: Ensure zero ambiguity before implementation.
+
+Subtasks:
+
+Parse and fully understand the problem statement.
+
+Identify:
+
+User roles
+
+Functional modules
+
+Data entities
+
+Map:
+
+Feature → Module
+
+Module → User role
+
+Freeze requirements and dependencies.
+
+✅ Output:
+
+Finalized feature list
+
+Module dependency graph
+
+Role-permission matrix
+
+TASK 2 — Database Architecture (FOUNDATIONAL TASK)
+
+Goal: Stable, long-term data layer with zero rework.
+
+Subtasks:
+
+Design relational schema:
+
+Users & Roles
+
+Students
+
+Courses & Syllabus
+
+Exams
+
+Seating Plans
+
+Hall Tickets
+
+Clubs
+
+Events
+
+Study Resources
+
+Define:
+
+Primary & foreign keys
+
+Indexes
+
+Constraints
+
+Implement migrations & seed structure.
+
+🔒 Constraint:
+
+All future tasks must read/write from this database
+
+No temporary or in-memory data allowed
+
+✅ Output:
+
+Production-ready schema
+
+Migration scripts
+
+Initial seed setup
+
+TASK 3 — Backend System Architecture
+
+Goal: Clean, scalable, role-secure backend.
+
+Subtasks:
+
+Initialize backend framework.
+
+Implement:
+
+Auth service (JWT + RBAC)
+
+User management
+
+Create service layers:
+
+Academic service
+
+Exam service
+
+Seating service
+
+Event service
+
+Study service
+
+Define API contracts.
+
+🔁 Agentic Checks:
+
+Route coverage
+
+RBAC enforcement
+
+Database persistence
+
+✅ Output:
+
+Fully wired backend APIs
+
+Secure role isolation
+
+TASK 4 — Kaggle Dataset Integration
+
+Goal: Real data driving real functionality.
+
+Subtasks:
+
+Select appropriate student dataset from Kaggle.
+
+Clean & normalize data.
+
+Import into database.
+
+Map dataset fields to:
+
+Student profiles
+
+Courses
+
+Exam enrollment
+
+⚠️ Constraint:
+
+Dataset must actively power seating & hall tickets.
+
+✅ Output:
+
+Live dataset inside DB
+
+Feature-ready student data
+
+TASK 5 — Seating Allocation Engine
+
+Goal: Automated, fair, exportable seating.
+
+Subtasks:
+
+Accept inputs:
+
+Students
+
+Rooms
+
+Benches
+
+Design randomization algorithm:
+
+No duplicates
+
+Capacity aware
+
+Persist seating plans.
+
+Export seating charts (PDF / CSV).
+
+🔁 Validation:
+
+Idempotency
+
+Conflict prevention
+
+✅ Output:
+
+Deterministic seating engine
+
+Downloadable charts
+
+TASK 6 — Hall Ticket Generation System
+
+Goal: Secure, verifiable hall tickets.
+
+Subtasks:
+
+Auto-generate hall tickets per exam.
+
+Include:
+
+Student details
+
+Exam & seating info
+
+QR / Barcode
+
+QR validation endpoint.
+
+Store tickets in DB.
+
+🔒 Security:
+
+Tamper-proof verification
+
+✅ Output:
+
+Downloadable, verifiable hall tickets
+
+TASK 7 — Club & Event Approval Workflow
+
+Goal: Transparent, controlled event management.
+
+Subtasks:
+
+Club submission portal.
+
+Admin review & approval system.
+
+Status tracking.
+
+Calendar auto-sync on approval.
+
+📊 Persistence:
+
+Full approval history
+
+✅ Output:
+
+End-to-end event lifecycle
+
+TASK 8 — Study Support & Mind Map Engine
+
+Goal: Academic value beyond admin features.
+
+Subtasks:
+
+Parse syllabus (PDF / structured input).
+
+Extract topics.
+
+Generate mind maps.
+
+Link:
+
+PDFs
+
+Online references
+
+Persist maps & progress.
+
+🎓 UX Focus:
+
+Student-friendly
+
+Visual clarity
+
+✅ Output:
+
+Interactive study support system
+
+TASK 9 — Frontend UI/UX Implementation
+
+Goal: Modern, educational, Kurzgesagt-inspired design.
+
+Subtasks:
+
+Define design system:
+
+Colors
+
+Typography
+
+Components
+
+Build role-based dashboards:
+
+Student
+
+Admin
+
+Seating Manager
+
+Club Coordinator
+
+Implement:
+
+Academic calendar
+
+Seating views
+
+Ticket download
+
+Study maps
+
+Add micro-interactions & animations.
+
+🎨 Style Rules:
+
+Clean
+
+Sharp
+
+Illustration-like
+
+No generic admin UI
+
+✅ Output:
+
+Polished, production-grade frontend
+
+TASK 10 — Agentic Validation & Automation
+
+Goal: Prevent incomplete or broken builds.
+
+Subtasks:
+
+Auto-detect:
+
+Missing DB writes
+
+Unused schemas
+
+Broken RBAC
+
+Sync frontend ↔ backend models.
+
+Validate API coverage.
+
+🤖 Agent Role:
+
+Self-correct
+
+Warn before completion
+
+✅ Output:
+
+Fully integrated system
+
+TASK 11 — Final System Audit
+
+Goal: Ensure problem statement is 100% satisfied.
+
+Subtasks:
+
+Cross-verify every requirement.
+
+Ensure:
+
+No placeholder logic
+
+All features functional
+
+UI consistency
+
+Generate documentation.
+
+✅ Output:
+
+Deployment-ready system
+
+✅ FINAL SUCCESS CRITERIA
+
+Database-first
+
+Full-stack
+
+Role-secure
+
+Dataset-driven
+
+Modern UI/UX
+
+Zero dummy feature
