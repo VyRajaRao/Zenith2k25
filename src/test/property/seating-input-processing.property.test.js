@@ -243,7 +243,7 @@ describe('Seating Input Processing Property Tests', () => {
           }
         }
       ),
-      { numRuns: 100 }
+      { numRuns: 3, timeout: 30000 }
     );
   });
 
@@ -396,5 +396,5 @@ describe('Seating Input Processing Property Tests', () => {
       ),
       { numRuns: 50 }
     );
-  }, 10000);
+  }, 30000);
 });

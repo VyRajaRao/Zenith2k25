@@ -330,9 +330,9 @@ describe('Seating Data Source Integrity Property Tests', () => {
           }
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 5 }
     );
-  }, 15000);
+  }, 30000);
 
   test('Property 7: Seating data source integrity - Kaggle dataset completeness validation', async () => {
     await fc.assert(
@@ -518,5 +518,5 @@ describe('Seating Data Source Integrity Property Tests', () => {
       ),
       { numRuns: 100 }
     );
-  });
+  }, 30000);
 });

@@ -58,17 +58,36 @@ class DatabaseSeeder {
     ];
 
     try {
-      await db.transaction(async (client) => {
-        // Disable foreign key checks temporarily
-        await client.query('SET session_replication_role = replica;');
-        
-        for (const table of tables) {
-          await client.query(`TRUNCATE TABLE ${table} RESTART IDENTITY CASCADE`);
-        }
-        
-        // Re-enable foreign key checks
-        await client.query('SET session_replication_role = DEFAULT;');
-      });
+      // Initialize database first
+      await db.initialize();
+      const dbType = db.getDatabaseType();
+      
+      if (dbType === 'postgresql') {
+        await db.transaction(async (client) => {
+          // Disable foreign key checks temporarily
+          await client.query('SET session_replication_role = replica;');
+          
+          for (const table of tables) {
+            await client.query(`TRUNCATE TABLE ${table} RESTART IDENTITY CASCADE`);
+          }
+          
+          // Re-enable foreign key checks
+          await client.query('SET session_replication_role = DEFAULT;');
+        });
+      } else {
+        // SQLite
+        await db.transaction(async (client) => {
+          // Disable foreign key checks temporarily
+          await client.query('PRAGMA foreign_keys = OFF;');
+          
+          for (const table of tables) {
+            await client.query(`DELETE FROM ${table}`);
+          }
+          
+          // Re-enable foreign key checks
+          await client.query('PRAGMA foreign_keys = ON;');
+        });
+      }
       
       console.log('✓ All data cleared from database');
     } catch (error) {
@@ -80,15 +99,36 @@ class DatabaseSeeder {
   // Seed roles
   async seedRoles() {
     try {
+      await db.initialize();
+      const dbType = db.getDatabaseType();
+      
+      // Check if roles already exist
+      const existingRoles = await db.query('SELECT COUNT(*) as count FROM roles');
+      
+      if (existingRoles.rows[0].count > 0) {
+        console.log('✓ Roles already exist, skipping role seeding');
+        return;
+      }
+      
       for (const role of this.seedData.roles) {
-        await db.query(
-          `INSERT INTO roles (name, description, permissions) 
-           VALUES ($1, $2, $3) 
-           ON CONFLICT (name) DO UPDATE SET 
-           description = EXCLUDED.description,
-           permissions = EXCLUDED.permissions`,
-          [role.name, role.description, JSON.stringify(role.permissions)]
-        );
+        let query, params;
+        
+        if (dbType === 'postgresql') {
+          query = `INSERT INTO roles (name, description, permissions) 
+                   VALUES ($1, $2, $3) 
+                   ON CONFLICT (name) DO UPDATE SET 
+                   description = EXCLUDED.description,
+                   permissions = EXCLUDED.permissions`;
+          params = [role.name, role.description, JSON.stringify(role.permissions)];
+        } else {
+          // SQLite - need to provide ID
+          const roleId = 'role_' + Math.random().toString(36).substr(2, 9);
+          query = `INSERT OR REPLACE INTO roles (id, name, description, permissions) 
+                   VALUES (?, ?, ?, ?)`;
+          params = [roleId, role.name, role.description, JSON.stringify(role.permissions)];
+        }
+        
+        await db.query(query, params);
       }
       console.log('✓ Roles seeded successfully');
     } catch (error) {
@@ -100,6 +140,8 @@ class DatabaseSeeder {
   // Seed default admin user
   async seedDefaultUsers() {
     try {
+      const dbType = db.getDatabaseType();
+      
       // Get role IDs
       const rolesResult = await db.query('SELECT id, name FROM roles');
       const roleMap = {};
@@ -107,30 +149,52 @@ class DatabaseSeeder {
         roleMap[role.name] = role.id;
       });
 
+      // Check if we have valid role IDs
+      if (!roleMap['Admin'] || !roleMap['SeatingManager']) {
+        console.error('Role mapping:', roleMap);
+        throw new Error('Required roles not found in database');
+      }
+
       // Create default admin user
       const adminPassword = await bcrypt.hash('admin123', 10);
       
-      const adminResult = await db.query(
-        `INSERT INTO users (email, password_hash, role_id) 
-         VALUES ($1, $2, $3) 
-         ON CONFLICT (email) DO UPDATE SET 
-         password_hash = EXCLUDED.password_hash,
-         role_id = EXCLUDED.role_id
-         RETURNING id`,
-        ['admin@academic.edu', adminPassword, roleMap['Admin']]
-      );
+      let query, params;
+      
+      if (dbType === 'postgresql') {
+        query = `INSERT INTO users (email, password_hash, role_id) 
+                 VALUES ($1, $2, $3) 
+                 ON CONFLICT (email) DO UPDATE SET 
+                 password_hash = EXCLUDED.password_hash,
+                 role_id = EXCLUDED.role_id
+                 RETURNING id`;
+        params = ['admin@academic.edu', adminPassword, roleMap['Admin']];
+      } else {
+        // SQLite
+        query = `INSERT OR REPLACE INTO users (email, password_hash, role_id) 
+                 VALUES (?, ?, ?)`;
+        params = ['admin@academic.edu', adminPassword, roleMap['Admin']];
+      }
+      
+      await db.query(query, params);
 
       // Create default seating manager user
       const seatingPassword = await bcrypt.hash('seating123', 10);
       
-      await db.query(
-        `INSERT INTO users (email, password_hash, role_id) 
-         VALUES ($1, $2, $3) 
-         ON CONFLICT (email) DO UPDATE SET 
-         password_hash = EXCLUDED.password_hash,
-         role_id = EXCLUDED.role_id`,
-        ['seating@academic.edu', seatingPassword, roleMap['SeatingManager']]
-      );
+      if (dbType === 'postgresql') {
+        query = `INSERT INTO users (email, password_hash, role_id) 
+                 VALUES ($1, $2, $3) 
+                 ON CONFLICT (email) DO UPDATE SET 
+                 password_hash = EXCLUDED.password_hash,
+                 role_id = EXCLUDED.role_id`;
+        params = ['seating@academic.edu', seatingPassword, roleMap['SeatingManager']];
+      } else {
+        // SQLite
+        query = `INSERT OR REPLACE INTO users (email, password_hash, role_id) 
+                 VALUES (?, ?, ?)`;
+        params = ['seating@academic.edu', seatingPassword, roleMap['SeatingManager']];
+      }
+      
+      await db.query(query, params);
 
       console.log('✓ Default users seeded successfully');
       console.log('  Admin: admin@academic.edu / admin123');
@@ -145,17 +209,29 @@ class DatabaseSeeder {
   // Seed rooms
   async seedRooms() {
     try {
+      const dbType = db.getDatabaseType();
+      
       for (const room of this.seedData.rooms) {
-        await db.query(
-          `INSERT INTO rooms (name, building, capacity, benches_per_row, total_benches) 
-           VALUES ($1, $2, $3, $4, $5) 
-           ON CONFLICT (name) DO UPDATE SET 
-           building = EXCLUDED.building,
-           capacity = EXCLUDED.capacity,
-           benches_per_row = EXCLUDED.benches_per_row,
-           total_benches = EXCLUDED.total_benches`,
-          [room.name, room.building, room.capacity, room.benches_per_row, room.total_benches]
-        );
+        let query, params;
+        
+        if (dbType === 'postgresql') {
+          query = `INSERT INTO rooms (name, building, capacity, benches_per_row, total_benches) 
+                   VALUES ($1, $2, $3, $4, $5) 
+                   ON CONFLICT (name) DO UPDATE SET 
+                   building = EXCLUDED.building,
+                   capacity = EXCLUDED.capacity,
+                   benches_per_row = EXCLUDED.benches_per_row,
+                   total_benches = EXCLUDED.total_benches`;
+          params = [room.name, room.building, room.capacity, room.benches_per_row, room.total_benches];
+        } else {
+          // SQLite - need to provide ID
+          const roomId = 'room_' + Math.random().toString(36).substr(2, 9);
+          query = `INSERT OR REPLACE INTO rooms (id, name, building, capacity, benches_per_row, total_benches) 
+                   VALUES (?, ?, ?, ?, ?, ?)`;
+          params = [roomId, room.name, room.building, room.capacity, room.benches_per_row, room.total_benches];
+        }
+        
+        await db.query(query, params);
       }
       console.log('✓ Rooms seeded successfully');
     } catch (error) {
@@ -167,17 +243,29 @@ class DatabaseSeeder {
   // Seed courses
   async seedCourses() {
     try {
+      const dbType = db.getDatabaseType();
+      
       for (const course of this.seedData.courses) {
-        await db.query(
-          `INSERT INTO courses (code, name, department, credits, description) 
-           VALUES ($1, $2, $3, $4, $5) 
-           ON CONFLICT (code) DO UPDATE SET 
-           name = EXCLUDED.name,
-           department = EXCLUDED.department,
-           credits = EXCLUDED.credits,
-           description = EXCLUDED.description`,
-          [course.code, course.name, course.department, course.credits, course.description]
-        );
+        let query, params;
+        
+        if (dbType === 'postgresql') {
+          query = `INSERT INTO courses (code, name, department, credits, description) 
+                   VALUES ($1, $2, $3, $4, $5) 
+                   ON CONFLICT (code) DO UPDATE SET 
+                   name = EXCLUDED.name,
+                   department = EXCLUDED.department,
+                   credits = EXCLUDED.credits,
+                   description = EXCLUDED.description`;
+          params = [course.code, course.name, course.department, course.credits, course.description];
+        } else {
+          // SQLite - need to provide ID and semester/academic_year
+          const courseId = 'course_' + Math.random().toString(36).substr(2, 9);
+          query = `INSERT OR REPLACE INTO courses (id, code, name, department, credits, description, semester, academic_year) 
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+          params = [courseId, course.code, course.name, course.department, course.credits, course.description, 'Fall', '2024-25'];
+        }
+        
+        await db.query(query, params);
       }
       console.log('✓ Courses seeded successfully');
     } catch (error) {
@@ -189,13 +277,25 @@ class DatabaseSeeder {
   // Seed clubs
   async seedClubs() {
     try {
+      const dbType = db.getDatabaseType();
+      
       for (const club of this.seedData.clubs) {
-        await db.query(
-          `INSERT INTO clubs (name, description, department) 
-           VALUES ($1, $2, $3) 
-           ON CONFLICT DO NOTHING`,
-          [club.name, club.description, club.department]
-        );
+        let query, params;
+        
+        if (dbType === 'postgresql') {
+          query = `INSERT INTO clubs (name, description, department) 
+                   VALUES ($1, $2, $3) 
+                   ON CONFLICT DO NOTHING`;
+          params = [club.name, club.description, club.department];
+        } else {
+          // SQLite - need to provide ID
+          const clubId = 'club_' + Math.random().toString(36).substr(2, 9);
+          query = `INSERT OR REPLACE INTO clubs (id, name, description, department) 
+                   VALUES (?, ?, ?, ?)`;
+          params = [clubId, club.name, club.description, club.department];
+        }
+        
+        await db.query(query, params);
       }
       console.log('✓ Clubs seeded successfully');
     } catch (error) {

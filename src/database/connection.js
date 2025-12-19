@@ -1,88 +1,90 @@
-const { Pool } = require('pg');
 require('dotenv').config();
+const AutoDatabaseSetup = require('./auto-setup');
 
-// Database connection configuration
-const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT || 5432,
-  database: process.env.DB_NAME || 'academic_management',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'password',
-  max: 20, // Maximum number of clients in the pool
-  idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-  connectionTimeoutMillis: 2000, // Return an error after 2 seconds if connection could not be established
-};
-
-// Create connection pool
-const pool = new Pool(dbConfig);
-
-// Handle pool errors
-pool.on('error', (err, client) => {
-  console.error('Unexpected error on idle client', err);
-  process.exit(-1);
-});
-
-// Database connection utilities
+// Database connection utilities with automatic setup
 class DatabaseConnection {
   constructor() {
-    this.pool = pool;
+    this.autoSetup = new AutoDatabaseSetup();
+    this.connection = null;
+    this.isInitialized = false;
   }
 
-  // Get a client from the pool
-  async getClient() {
+  // Initialize database connection with auto-setup
+  async initialize() {
+    if (this.isInitialized) {
+      return this.connection;
+    }
+
     try {
-      const client = await this.pool.connect();
-      return client;
+      this.connection = await this.autoSetup.initialize();
+      this.isInitialized = true;
+      return this.connection;
     } catch (error) {
-      console.error('Error getting database client:', error);
-      throw new Error('Database connection failed');
+      console.error('Failed to initialize database:', error);
+      throw error;
+    }
+  }
+
+  // Get a client from the pool (for PostgreSQL compatibility)
+  async getClient() {
+    await this.initialize();
+    
+    if (this.autoSetup.getDatabaseType() === 'postgresql') {
+      return await this.connection.connect();
+    } else {
+      // For SQLite, return the connection itself
+      return {
+        query: this.connection.query.bind(this.connection),
+        release: () => {} // No-op for SQLite
+      };
     }
   }
 
   // Execute a query with error handling
   async query(text, params = []) {
-    const client = await this.getClient();
+    await this.initialize();
+    
     try {
       const start = Date.now();
-      const result = await client.query(text, params);
+      const result = await this.connection.query(text, params);
       const duration = Date.now() - start;
       
       if (process.env.NODE_ENV === 'development') {
-        console.log('Executed query', { text, duration, rows: result.rowCount });
+        console.log('Executed query', { 
+          text: text.substring(0, 100) + (text.length > 100 ? '...' : ''), 
+          duration, 
+          rows: result.rowCount 
+        });
       }
       
       return result;
     } catch (error) {
-      console.error('Database query error:', error);
+      console.error('Database query error:', error.message);
       throw error;
-    } finally {
-      client.release();
     }
   }
 
   // Execute a transaction
   async transaction(callback) {
-    const client = await this.getClient();
+    await this.initialize();
+    
     try {
-      await client.query('BEGIN');
-      const result = await callback(client);
-      await client.query('COMMIT');
-      return result;
+      return await this.connection.transaction(callback);
     } catch (error) {
-      await client.query('ROLLBACK');
       console.error('Transaction error:', error);
       throw error;
-    } finally {
-      client.release();
     }
   }
 
   // Test database connection
   async testConnection() {
     try {
-      const result = await this.query('SELECT NOW() as current_time');
-      console.log('Database connection successful:', result.rows[0].current_time);
-      return true;
+      await this.initialize();
+      const result = await this.connection.testConnection();
+      if (result) {
+        console.log(`✅ Database connection successful (${this.autoSetup.getDatabaseType()})`);
+      }
+      return result;
     } catch (error) {
       console.error('Database connection test failed:', error);
       return false;
@@ -92,20 +94,30 @@ class DatabaseConnection {
   // Close all connections
   async close() {
     try {
-      await this.pool.end();
-      console.log('Database pool closed');
+      if (this.connection) {
+        await this.connection.close();
+        console.log('Database connections closed');
+      }
     } catch (error) {
-      console.error('Error closing database pool:', error);
+      console.error('Error closing database connections:', error);
     }
   }
 
   // Get pool status
   getPoolStatus() {
+    if (this.connection && this.connection.getPoolStatus) {
+      return this.connection.getPoolStatus();
+    }
     return {
-      totalCount: this.pool.totalCount,
-      idleCount: this.pool.idleCount,
-      waitingCount: this.pool.waitingCount
+      totalCount: 1,
+      idleCount: 1,
+      waitingCount: 0
     };
+  }
+
+  // Get database type
+  getDatabaseType() {
+    return this.autoSetup.getDatabaseType();
   }
 }
 

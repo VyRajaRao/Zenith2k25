@@ -9,13 +9,30 @@ class DatabaseMigrator {
 
   // Create migrations table if it doesn't exist
   async createMigrationsTable() {
-    const query = `
-      CREATE TABLE IF NOT EXISTS migrations (
-        id SERIAL PRIMARY KEY,
-        filename VARCHAR(255) NOT NULL UNIQUE,
-        executed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-      );
-    `;
+    // Initialize database first
+    await db.initialize();
+    
+    const dbType = db.getDatabaseType();
+    let query;
+    
+    if (dbType === 'postgresql') {
+      query = `
+        CREATE TABLE IF NOT EXISTS migrations (
+          id SERIAL PRIMARY KEY,
+          filename VARCHAR(255) NOT NULL UNIQUE,
+          executed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        );
+      `;
+    } else {
+      // SQLite
+      query = `
+        CREATE TABLE IF NOT EXISTS migrations (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          filename TEXT NOT NULL UNIQUE,
+          executed_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+      `;
+    }
     
     try {
       await db.query(query);
@@ -126,12 +143,8 @@ class DatabaseMigrator {
     try {
       console.log('Initializing database schema...');
       
-      const schemaPath = path.join(__dirname, 'schema.sql');
-      const schemaSql = await fs.readFile(schemaPath, 'utf8');
-      
-      await db.transaction(async (client) => {
-        await client.query(schemaSql);
-      });
+      // Use auto-setup to initialize database
+      await db.initialize();
       
       console.log('✓ Database schema initialized successfully');
       

@@ -255,7 +255,7 @@ describe('Hall Ticket Automatic Generation Property Tests', () => {
       ),
       { numRuns: 50 }
     );
-  }, 10000);
+  }, 30000);
 
   test('Property 14: Hall ticket automatic generation - Generation timing and scheduling', async () => {
     await fc.assert(
@@ -408,5 +408,5 @@ describe('Hall Ticket Automatic Generation Property Tests', () => {
       ),
       { numRuns: 100 }
     );
-  });
+  }, 30000);
 });

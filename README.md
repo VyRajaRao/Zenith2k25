@@ -32,13 +32,13 @@ The system includes the following core tables:
 - **Audit Fields** - Automatic `created_at` and `updated_at` timestamps
 - **Triggers** - Automatic timestamp updates on record modifications
 
-## Setup Instructions
+## Quick Start
 
 ### Prerequisites
 
 - Node.js (v16 or higher)
-- PostgreSQL (v12 or higher)
 - npm or yarn
+- PostgreSQL (optional - auto-fallback to SQLite)
 
 ### Installation
 
@@ -48,28 +48,44 @@ The system includes the following core tables:
    npm install
    ```
 
-3. Configure environment variables:
+3. **One-command setup** (automatic database setup):
    ```bash
-   cp .env.example .env
-   # Edit .env with your database configuration
+   npm run setup
    ```
 
-4. Initialize the database:
+4. Start the development server:
    ```bash
-   npm run migrate
+   npm run dev
    ```
 
-5. Seed initial data:
-   ```bash
-   npm run seed
-   ```
+That's it! The system automatically:
+- Detects if PostgreSQL is available
+- Falls back to SQLite if PostgreSQL is not installed
+- Creates all required tables and indexes
+- Seeds with initial data and admin users
+
+### Default Admin Users
+
+After setup, you can log in with:
+- **Admin**: `admin@academic.edu` / `admin123`
+- **Seating Manager**: `seating@academic.edu` / `seating123`
 
 ### Database Commands
 
-- **Initialize Schema**: `node src/database/migrate.js init`
-- **Run Migrations**: `node src/database/migrate.js migrate`
-- **Seed Data**: `node src/database/seed.js`
-- **Reset Database**: `node src/database/seed.js reset`
+- **Complete Setup**: `npm run setup` (recommended)
+- **Initialize Schema**: `npm run migrate`
+- **Seed Data**: `npm run seed`
+- **Reset Database**: `npm run seed reset`
+
+### Automatic Database Setup
+
+The system features intelligent database setup:
+
+1. **PostgreSQL Detection**: Attempts to connect to PostgreSQL first
+2. **SQLite Fallback**: Automatically sets up SQLite if PostgreSQL unavailable
+3. **Schema Creation**: Creates all tables, indexes, and triggers
+4. **Data Seeding**: Populates with roles, sample data, and admin users
+5. **Verification**: Confirms all services can connect properly
 
 ### Testing
 

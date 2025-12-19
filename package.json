@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
+    "setup": "node scripts/setup-database.js",
+    "verify": "node scripts/verify-backend-complete.js",
     "migrate": "node src/database/migrate.js",
     "seed": "node src/database/seed.js",
     "import-dataset": "node src/data/kaggle-dataset-importer.js import",
